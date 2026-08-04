@@ -24,4 +24,7 @@ export const getQuiz = (id) => request(`/quiz/${id}`);
 export const submitAnswer = (id, payload) =>
   request(`/quiz/${id}/answer`, { method: 'POST', body: JSON.stringify(payload) });
 
+export const flagQuestion = (id, payload) =>
+  request(`/quiz/${id}/flag`, { method: 'POST', body: JSON.stringify(payload) });
+
 export const getResult = (id) => request(`/quiz/${id}/result`);

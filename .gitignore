@@ -174,3 +174,10 @@
 *.lz
 *.lzma
 *.iso
+
+# Database files
+backend/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

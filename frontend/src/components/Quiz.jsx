@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { submitAnswer } from '../api.js';
+import { submitAnswer, flagQuestion } from '../api.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 const DIFFICULTY_LABELS = { 1: 'Basic', 2: 'Intermediate', 3: 'Advanced' };
@@ -9,6 +9,9 @@ export default function Quiz({ quiz, onFinish, onExit }) {
   const [selected, setSelected] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const [reportReason, setReportReason] = useState('');
+  const [reportSent, setReportSent] = useState(false);
 
   const total = quiz.questions.length;
   const q = quiz.questions[index];
@@ -43,6 +46,19 @@ export default function Quiz({ quiz, onFinish, onExit }) {
     setIndex((i) => i + 1);
     setSelected(null);
     setFeedback(null);
+    setReporting(false);
+    setReportReason('');
+    setReportSent(false);
+  };
+
+  const report = async () => {
+    try {
+      await flagQuestion(quiz.id, { questionId: q.id, reason: reportReason });
+      setReportSent(true);
+      setReporting(false);
+    } catch {
+      setReporting(false);
+    }
   };
 
   const reveal = feedback && !feedback.error;
@@ -106,6 +122,42 @@ export default function Quiz({ quiz, onFinish, onExit }) {
           {feedback.explanation && (
             <p className="explain">Why: {feedback.explanation}</p>
           )}
+          <div style={{ marginTop: 10 }}>
+            {reportSent ? (
+              <span style={{ fontSize: 13, color: 'var(--text-dim)' }}>
+                Thanks — this question has been flagged for review.
+              </span>
+            ) : reporting ? (
+              <div className="row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                <input
+                  type="text"
+                  value={reportReason}
+                  onChange={(e) => setReportReason(e.target.value)}
+                  placeholder="What seems wrong? (optional)"
+                />
+                <div className="actions" style={{ marginTop: 0 }}>
+                  <button className="btn ghost" style={{ padding: '8px 14px' }} onClick={report}>
+                    Send report
+                  </button>
+                  <button
+                    className="btn ghost"
+                    style={{ padding: '8px 14px' }}
+                    onClick={() => setReporting(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                className="btn ghost"
+                style={{ padding: '6px 12px', fontSize: 13 }}
+                onClick={() => setReporting(true)}
+              >
+                Report a problem with this question
+              </button>
+            )}
+          </div>
         </div>
       )}
 
